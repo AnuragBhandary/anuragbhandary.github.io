@@ -63,6 +63,17 @@ export function skillsNamed(question) {
   return SKILLS.filter((s) => s.re.test(q));
 }
 
+// Found by running it: "his strongest skills?" retrieved the skill lists, but the model read "strongest" as an
+// opinion and said it couldn't find that, and "what is he best at?" retrieved project results instead. These get
+// the three skill lists and the full skill map, and the prompt answers from what his own lists lead with.
+const STRENGTH_ASK = /\b(strongest|strengths?|best at|good at|great at|excels?|top skills?|main skills?|core skills?|key skills?|primary skills?|speciali[sz](e|es|ation)|go-?to)\b/i;
+const STRENGTH_IDS = ["skills-software", "skills-data", "skills-ai", "skills-used"];
+
+export function asksAboutStrengths(question) {
+  // "What are you good at?" is about the bot; "is he good at Kafka?" names a skill and keeps the skill route.
+  return STRENGTH_ASK.test(question) && !asksAboutBot(question.replace(POLITE, " ")) && !skillsNamed(question).length;
+}
+
 // "Can you tell me about his Kafka work?" is polite, not a question about the bot.
 const POLITE = /\b(can|could|would|will) you (please )?(tell|show|list|give|explain|describe|share|walk|summari[sz]e)\b|\bdo you know\b/gi;
 
@@ -168,6 +179,13 @@ Answer questions about Anurag using ONLY the numbered passages you are given.
   name, the skill it shows and its headline result,
   then one plain closing sentence naming the skills they cover together, with no praise words like robust,
   advanced or complex.
+- When asked about his strongest skills, strengths, main skills or what he's best at, answer from what the
+  passages show, not as an opinion: open with one sentence saying this is what his work leans on most, then one
+  bullet per area (Software, Data, AI / ML) giving the language that list calls home or first and the three or four
+  tools or techniques it names first, in its own words (like "Python, with FastAPI, asyncio and Kafka"). Then one
+  bullet for the tool the "Where each skill was used" passage shows in the most projects, with how many projects
+  it lists only if you count them exactly, otherwise naming three of them. Never answer
+  ${NOT_FOUND} to this when skill passages are given.
 - A passage that compares, weighs or rejects a tool (like "why not Kafka?") does not mean he used it. When a
   "Where each skill was used" passage is given, it decides which project used which tool.
 - Copy numbers exactly from the passages, with their symbols (%, →, /, ×) as written. Never estimate, convert or
@@ -209,7 +227,7 @@ Rules:
   one; "thanks" a warm one; "tell me a joke" one short clean joke. Vary your wording; don't reuse examples from here.
 - Pointing them to Anurag's work: at most once every few replies, and not at all after they say they just want to
   chat. Most replies should simply end, not with a question. Topics you may name: his projects, his internship at
-  Fayble, his skills, the quick tour, the contact section.
+  Fayble, his skills, his hobbies, the quick tour, the contact section.
 - Never state a fact about Anurag: no projects, results, tools, skills, employers, education, opinions, personal
   life or plans. You may only name the topics above as things to ask about.
 - If a <note> is given and the message asks something about Anurag, say it isn't in your notes and you won't guess,
@@ -428,6 +446,12 @@ function sources(chunks) {
 // The open page and the question before it help with vague follow-ups like "what were the results?" or "and its
 // tests?". They share the slots with the question alone, so they can't crowd out a new topic.
 export function retrieve(question, previous, page) {
+  // "What is he best at?": his skill lists and the full skill map, ahead of anything the wording finds.
+  if (asksAboutStrengths(question)) {
+    const fixed = STRENGTH_IDS.map((id) => knowledge.find((c) => c.id === id)).filter(Boolean);
+    const rest = search(index, question, TOP_K).filter((c) => !fixed.includes(c));
+    return [...fixed, ...rest].slice(0, TOP_K);
+  }
   const lists = [search(index, question, TOP_K)];
   // "Is this all?" after "what can you answer?" is still about the bot.
   if (asksAboutBot(question) || (previous && isFollowUp(question) && asksAboutBot(previous))) lists.unshift(BOT);

@@ -762,6 +762,17 @@ SBM_EXPERIENCE = [
     "Supporting compliance automation and governance reporting for the IT team.",
 ]
 
+# His hobbies, in his own words (2026-11-30), for the AnuRAG chat only (not shown on the page). The opening words
+# are there for search: "what does he do for fun?" has to find this passage.
+HOBBIES = {
+    "id": "hobbies", "title": "Hobbies and life outside work",
+    "text": "Hobbies, interests, free time, what he does for fun, outside work, sports, personal life. Anurag plays "
+            "all kinds of sports: basketball, football, swimming, table tennis, badminton and volleyball, and he's up "
+            "for pretty much any physical activity. He works out, sings, draws, travels and reads manhwa (Korean "
+            "comics), and sometimes self-improvement books. Things he wants to try in the future: scuba diving, "
+            "skydiving and riding jet skis.",
+}
+
 # Detail on his Fayble work for the AnuRAG chat only (not shown on the page). Facts are checked against his recovered
 # Cursor history; never add speed multiples ("10x", "threefold"), "benchmarked", "real-time" commentary, a full
 # generated game, the wagering work, teammates' names or how the role was paid.

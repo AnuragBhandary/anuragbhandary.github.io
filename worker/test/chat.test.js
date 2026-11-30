@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import knowledge from "../src/knowledge.json" with { type: "json" };
 import { buildIndex, search } from "../src/retrieve.js";
 import { check } from "../src/guard.js";
-import { handle, asksForProjectList, asksForTour, followUps, asksAboutBot, isFollowUp, retrieve, skillsNamed, actionsFor, asksForResume, fixCredits, isSmallTalk, chatClaims, asksAboutAnurag } from "../src/index.js";
+import { handle, asksForProjectList, asksForTour, followUps, asksAboutBot, isFollowUp, retrieve, skillsNamed, asksAboutStrengths, actionsFor, asksForResume, fixCredits, isSmallTalk, chatClaims, asksAboutAnurag } from "../src/index.js";
 
 const index = buildIndex(knowledge);
 const ORIGIN = "https://anuragbhandary.github.io";
@@ -73,6 +73,20 @@ for (const [question, expected] of GOLDEN) {
     assert.ok(ids.some((id) => id.startsWith(expected)), `got ${ids.join(", ")}`);
   });
 }
+
+test("strength questions get his skill lists and the skill map, not project results", () => {
+  for (const q of ["Alright, what about his strongest skills?", "What is he best at?", "What are Anurag's strengths?", "what's his main skill set?"]) {
+    assert.ok(asksAboutStrengths(q), q);
+    assert.deepEqual(retrieve(q, "", null).slice(0, 4).map((c) => c.id), ["skills-software", "skills-data", "skills-ai", "skills-used"], q);
+  }
+  for (const q of ["What are you good at?", "Is he good at Kafka?", "What does Showtime do?"]) assert.ok(!asksAboutStrengths(q), q);
+});
+
+test("hobby questions find his hobbies passage", () => {
+  for (const q of ["Yo, tell me about anurag's hobbies", "What does he do for fun?", "Does he play any sports?", "What does he do in his free time?"]) {
+    assert.ok(retrieve(q, "", null).slice(0, 3).some((c) => c.id === "hobbies"), q);
+  }
+});
 
 test("a question about nothing on the site retrieves nothing", () => {
   assert.deepEqual(search(index, "What is his favourite pizza?"), []);

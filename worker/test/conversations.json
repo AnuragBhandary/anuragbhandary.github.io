@@ -2,6 +2,9 @@
   "_about": "Real-model checks for `npm run check`. Each conversation runs in order with its history. A turn passes when its kind matches, every 'has' word appears, no 'not' word appears and every listed action is offered. Checks look for key facts only, since wording changes run to run.",
   "conversations": [
     [{ "q": "Are you actually AI?", "kind": "answer", "has": ["AI"] }],
+    [{ "q": "Alright, what about his strongest skills?", "kind": "answer", "has": ["Python"], "not": ["expert"] }],
+    [{ "q": "Yo, tell me about anurag's hobbies", "kind": "answer", "has": ["basketball"] }],
+    [{ "q": "What is he best at?", "kind": "answer", "has": ["Python"] }],
     [{ "q": "How many questions can I ask?", "kind": "answer", "has": ["10"] }],
     [
       { "q": "What can you answer?", "kind": "answer", "has": ["project"], "not": ["FiQA"] },

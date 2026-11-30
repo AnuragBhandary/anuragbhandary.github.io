@@ -1,6 +1,6 @@
 """Builds what AnuRAG may know: worker/src/knowledge.json, generated only from content.py.
 
-Everything here is public on the site, except FAYBLE_DETAIL, which content.py keeps for the chat only.
+Everything here is public on the site, except FAYBLE_DETAIL and HOBBIES, which content.py keeps for the chat only.
 If a fact isn't in content.py, the bot can't say it.
 Run through build.py, or on its own with `python3 src/knowledge.py`.
 """
@@ -9,7 +9,7 @@ import json
 import re
 from pathlib import Path
 
-from content import CATEGORIES, EDUCATION, FAYBLE_DETAIL, JOBS, PERSON, PROJECTS, SKILLS, TESTIMONIAL, TRACKS, USED_EXTRA
+from content import CATEGORIES, EDUCATION, FAYBLE_DETAIL, HOBBIES, JOBS, PERSON, PROJECTS, SKILLS, TESTIMONIAL, TRACKS, USED_EXTRA
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "worker" / "src" / "knowledge.json"
@@ -218,6 +218,8 @@ def chunks():
     yield {"id": "projects", "title": "All projects", "url": "#work", "text": text, "answer": answer, "follow": follow}
     for f in FAYBLE_DETAIL:
         yield {**f, "url": "#experience", "follow": fayble_asks(f["id"])}
+    yield {**HOBBIES, "url": "#about",
+           "follow": ["Give me the quick tour", "What did he do at Fayble?", "Which projects best show his skills?"]}
     # "skills" lets the worker answer "his Kafka work" from the skills a question names, not from word overlap.
     yield {"id": "skills-used", "title": "Where each skill was used", "url": "#skills", "text": used_in(),
            "skills": skill_use(), "titles": {p["short"]: p["title"] for p in PROJECTS.values()}}
@@ -244,9 +246,9 @@ def chunks():
         # answers questions about Anurag's work".
         "text": "I'm AnuRAG, the site's chatbot, and I answer questions about Anurag's work using only what is on "
                 "this site: his projects and how they "
-                "work, his internship at Fayble Inc., his skills and where he used them, his education, whether he is "
-                "open to work or relocation, and how to contact him. I can't answer what the site doesn't cover, like "
-                "what he expects to be paid, his personal life or his opinions, and I won't guess. There is no fixed "
+                "work, his internship at Fayble Inc., his skills and where he used them, his education, his hobbies, whether "
+                "he is open to work or relocation, and how to contact him. I can't answer what the site doesn't cover, "
+                "like what he expects to be paid, the rest of his personal life or his opinions, and I won't guess. There is no fixed "
                 "number of questions: each visitor can ask up to 10 a minute. Answers run on free AI model quotas "
                 "shared by every visitor, so on a busy day I may ask you to wait a minute. For anything I can't "
                 "answer, the contact section reaches Anurag directly.",
